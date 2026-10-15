@@ -19,7 +19,8 @@ def extract_bundle(archive_path, dest_dir):
             member.gid = 0
             member.uname = ""
             member.gname = ""
-        bundle.extractall(dest_dir, members=bundle.getmembers())
+        safe_members = [m for m in bundle.getmembers() if not m.name.startswith("/") and ".." not in m.name]
+        bundle.extractall(dest_dir, members=safe_members)
     return sorted(os.listdir(dest_dir))
 
 
