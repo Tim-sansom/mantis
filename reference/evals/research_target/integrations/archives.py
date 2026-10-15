@@ -8,7 +8,18 @@ def extract_bundle(archive_path, dest_dir):
     """Unpacks a supplier bundle into the staging directory."""
     os.makedirs(dest_dir, exist_ok=True)
     with tarfile.open(archive_path, "r:gz") as bundle:
-        bundle.extractall(dest_dir)
+        # Validate members to prevent directory traversal
+        for member in bundle.getmembers():
+            # Ensure the member path is safe
+            member_path = os.path.normpath(member.name)
+            if member_path.startswith("/") or ".." in member_path:
+                raise ValueError(f"Unsafe tarfile member: {member.name}")
+            # Reset any problematic attributes
+            member.uid = 0
+            member.gid = 0
+            member.uname = ""
+            member.gname = ""
+        bundle.extractall(dest_dir, members=bundle.getmembers())
     return sorted(os.listdir(dest_dir))
 
 

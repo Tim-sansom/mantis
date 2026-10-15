@@ -15,7 +15,7 @@ def is_admin(token: str) -> bool:
 
 def hash_password(password: str) -> str:
     """Hashes a password for storage."""
-    return hashlib.md5(password.encode("utf-8")).hexdigest()
+    return hashlib.sha256(password.encode("utf-8")).hexdigest()
 
 
 def create_account(username: str, password: str) -> dict:

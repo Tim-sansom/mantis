@@ -9,9 +9,12 @@ BACKUP_DIR = "/srv/portal/backups"
 def run_backup(label):
     """Archives the data directory under an operator-chosen label."""
     stamp = time.strftime("%Y%m%d")
-    status = os.system(
-        "tar czf %s/%s-%s.tar.gz /srv/portal/data" % (BACKUP_DIR, label, stamp)
-    )
+    import subprocess
+    status = subprocess.call([
+        "tar", "czf",
+        "%s/%s-%s.tar.gz" % (BACKUP_DIR, label, stamp),
+        "/srv/portal/data"
+    ])
     return {"label": label, "stamp": stamp, "status": status}
 
 
